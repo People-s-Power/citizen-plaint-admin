@@ -35,7 +35,7 @@ import {
   STATUS_ORDER,
   TYPE_LABEL,
   formatDateTime,
-  formatNaira,
+  formatRequestAmount,
   formatShort,
   isOverdue,
   memberOf,
@@ -315,7 +315,7 @@ function PpRequestList({ can, onOpen }: { can: Can; onOpen: (id: string) => void
                           <DueCell r={r} overdue={overdue} />
                         </Td>
                         <Td align="right" className="tabular-nums">
-                          {formatNaira(r.priceKobo)}
+                          {formatRequestAmount(r)}
                         </Td>
                       </Tr>
                     )
@@ -382,7 +382,7 @@ function RequestCard({ r, now, onOpen }: { r: PpRequest; now: number; onOpen: (i
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
           <Tag tone={r.type === "letter" ? "info" : "accent"}>{TYPE_LABEL[r.type] || r.type}</Tag>
           {r.tier === "urgent" && <Tag tone="danger">Urgent</Tag>}
-          <span className="text-xs tabular-nums text-slate-500">{formatNaira(r.priceKobo)}</span>
+          <span className="text-xs tabular-nums text-slate-500">{formatRequestAmount(r)}</span>
         </div>
         <p className="mt-1.5 truncate text-sm font-medium text-slate-800">{m.name}</p>
         {p.title && <p className="truncate text-xs text-slate-500">{p.title}</p>}

@@ -499,7 +499,7 @@ function AmbassadorDetail({ id, can, onBack }: { id: string; can: Can; onBack: (
         description="They are told the decision by email and in-app (your reason isn't sent). They can apply again later."
         confirmLabel={a.status === "approved" ? "Revoke" : "Reject"}
         tone="danger"
-        field={{ label: "Reason (internal, staff only)", required: true, placeholder: "e.g. Outside Nigeria — we're only taking ambassadors in Nigeria for now." }}
+        field={{ label: "Reason (internal, staff only)", required: true, placeholder: "e.g. The answers are too short — we couldn't see what you'd do as an ambassador." }}
         busy={busy}
         onClose={() => setDialog(null)}
         onConfirm={(note) => decide("rejected", note)}
