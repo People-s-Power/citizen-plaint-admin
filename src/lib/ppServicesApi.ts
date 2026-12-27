@@ -125,11 +125,15 @@ export interface PpRequest {
   }
   attachments?: PpAttachment[]
   consent?: { acceptedAt?: string; textVersion?: string; letterAuthorisation?: boolean }
-  priceKobo: number
+  /** NGN requests (and every request made before USD pricing) carry priceKobo. */
+  priceKobo?: number
+  /** Amount in minor units of `currency` (kobo / cents); newer backend. */
+  priceMinor?: number
   currency?: string
   payment?: {
-    method?: "paystack" | "wallet"
+    method?: "paystack" | "wallet" | "stripe"
     reference?: string
+    sessionId?: string
     paidAt?: string
     status?: "pending" | "paid" | "refunded"
   }
@@ -180,12 +184,19 @@ export interface PpPrice {
   tier: PpTier
   name: string
   description?: string
+  /** Kept by the backend for older clients (= prices.NGN). */
   priceKobo: number
+  /** Minor units per currency: NGN in kobo (members in Nigeria), USD in cents (every other country). */
+  prices?: Partial<Record<PpCurrency, number>>
   turnaroundHours: number
   active: boolean
   /** Optional backend hint that this row still holds the seeded value. */
   placeholder?: boolean
 }
+
+/** Members in Nigeria pay in NGN; members everywhere else (and signed-out visitors) see USD. */
+export type PpCurrency = "NGN" | "USD"
+export const PP_CURRENCIES: PpCurrency[] = ["NGN", "USD"]
 
 /* ------------------------------- constants ------------------------------- */
 
@@ -244,6 +255,17 @@ export const PLACEHOLDER_PRICES_KOBO: Record<string, number> = {
   letter_standard: 1000000,
   letter_urgent: 2000000,
 }
+/** Seeded placeholder USD prices from the contract (cents): $5 / $10 / $10 / $20. */
+export const PLACEHOLDER_PRICES_CENTS: Record<string, number> = {
+  review_standard: 500,
+  review_urgent: 1000,
+  letter_standard: 1000,
+  letter_urgent: 2000,
+}
+export const PLACEHOLDER_PRICES: Record<PpCurrency, Record<string, number>> = {
+  NGN: PLACEHOLDER_PRICES_KOBO,
+  USD: PLACEHOLDER_PRICES_CENTS,
+}
 
 export const DEFAULT_REVIEW_CHECKLIST = [
   "Facts are clear and accurate",
@@ -281,12 +303,48 @@ export const requestId = (r?: { _id?: string; id?: string } | null) =>
   String(r?._id || r?.id || "")
 
 export function formatNaira(kobo?: number | null): string {
-  if (kobo === undefined || kobo === null || Number.isNaN(Number(kobo))) return "—"
-  const naira = Number(kobo) / 100
-  return `₦${naira.toLocaleString("en-NG", {
-    minimumFractionDigits: naira % 1 ? 2 : 0,
-    maximumFractionDigits: 2,
-  })}`
+  return formatMoney(kobo, "NGN")
+}
+
+export const CURRENCY_SYMBOL: Record<PpCurrency, string> = { NGN: "₦", USD: "$" }
+
+/** Minor units (kobo / cents) as money: ₦5,000 / $5 / $12.50. */
+export function formatMoney(minor?: number | null, currency: string = "NGN"): string {
+  if (minor === undefined || minor === null || Number.isNaN(Number(minor))) return "—"
+  const cur = String(currency || "NGN").toUpperCase()
+  const major = Number(minor) / 100
+  try {
+    return new Intl.NumberFormat(cur === "NGN" ? "en-NG" : "en-US", {
+      style: "currency",
+      currency: cur,
+      currencyDisplay: "narrowSymbol",
+      minimumFractionDigits: major % 1 ? 2 : 0,
+      maximumFractionDigits: 2,
+    }).format(major)
+  } catch {
+    return `${cur} ${major.toLocaleString("en", { maximumFractionDigits: 2 })}`
+  }
+}
+
+/** A request's amount in its own currency: priceMinor + currency (newer backend), else priceKobo in NGN. */
+export function requestAmount(r?: Pick<PpRequest, "priceMinor" | "priceKobo" | "currency"> | null): { minor: number; currency: string } | null {
+  if (!r) return null
+  const cur = String(r.currency || "NGN").toUpperCase()
+  if (typeof r.priceMinor === "number") return { minor: r.priceMinor, currency: cur }
+  if (typeof r.priceKobo === "number") return { minor: r.priceKobo, currency: cur }
+  return null
+}
+export function formatRequestAmount(r?: Pick<PpRequest, "priceMinor" | "priceKobo" | "currency"> | null): string {
+  const a = requestAmount(r)
+  return a ? formatMoney(a.minor, a.currency) : "—"
+}
+
+/** Which gateway took the payment, for labels ("Paystack", "Stripe (card)", "Wallet"). */
+export function gatewayLabel(method?: string | null): string {
+  if (method === "wallet") return "Wallet"
+  if (method === "paystack") return "Paystack"
+  if (method === "stripe") return "Stripe (card)"
+  return method || "—"
 }
 
 export function isOverdue(r: Pick<PpRequest, "dueAt" | "status">, now = Date.now()): boolean {

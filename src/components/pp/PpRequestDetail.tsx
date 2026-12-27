@@ -21,7 +21,8 @@ import {
   STATUS_META,
   TYPE_LABEL,
   formatDateTime,
-  formatNaira,
+  formatRequestAmount,
+  gatewayLabel,
   isOverdue,
   memberOf,
   petitionOf,
@@ -733,19 +734,26 @@ function PaymentSection({
   const [open, setOpen] = useState(false)
   const pay = r.payment || {}
   const refundable = pay.status === "paid" && !["refunded", "cancelled", "awaiting_payment"].includes(r.status)
-  const method = pay.method === "wallet" ? "Wallet" : pay.method === "paystack" ? "Paystack" : pay.method || "—"
+  const method = gatewayLabel(pay.method)
+  const amount = formatRequestAmount(r)
+  const cur = String(r.currency || "NGN").toUpperCase()
   return (
     <Section title="Payment">
       <dl className="grid grid-cols-2 gap-3">
-        <KeyValue label="Price">{formatNaira(r.priceKobo)}</KeyValue>
+        <KeyValue label="Price">
+          {amount}
+          {amount !== "—" && <span className="ml-1 text-[11px] font-semibold text-slate-400">{cur}</span>}
+        </KeyValue>
         <KeyValue label="Status">
           <span className="capitalize">{pay.status || "—"}</span>
         </KeyValue>
         <KeyValue label="Method">{method}</KeyValue>
         <KeyValue label="Paid">{pay.paidAt ? formatDateTime(pay.paidAt) : "—"}</KeyValue>
       </dl>
-      {pay.reference && (
-        <p className="mt-3 break-all font-mono text-[11px] text-slate-400">Ref {pay.reference}</p>
+      {(pay.reference || pay.sessionId) && (
+        <p className="mt-3 break-all font-mono text-[11px] text-slate-400">
+          {pay.method === "stripe" ? "Stripe session" : "Ref"} {pay.sessionId || pay.reference}
+        </p>
       )}
       {mayRefund && refundable && (
         <Button variant="ghost" size="sm" className="mt-3 w-full text-rose-700 hover:bg-rose-50" onClick={() => setOpen(true)}>
@@ -754,15 +762,15 @@ function PaymentSection({
       )}
       <PpConfirm
         open={open}
-        title={`Refund ${formatNaira(r.priceKobo)} to ${memberName}?`}
+        title={`Refund ${amount} to ${memberName}?`}
         description={
           pay.method === "wallet"
             ? "The full amount goes back to the member's wallet. The request is marked refunded and work stops. This can't be undone."
-            : "The full amount is refunded through Paystack to the card or account they paid with. The request is marked refunded and work stops. This can't be undone."
+            : `The full amount is refunded through ${pay.method === "stripe" ? "Stripe" : "Paystack"} to the card or account they paid with. The request is marked refunded and work stops. This can't be undone.`
         }
         confirmLabel="Refund"
         tone="danger"
-        field={{ label: "Reason (the member sees this)", required: true, placeholder: "e.g. We can't take on this letter — the recipient is outside Nigeria." }}
+        field={{ label: "Reason (the member sees this)", required: true, placeholder: "e.g. We can't take on this letter — we can't reach the recipient by email." }}
         busy={busy}
         onClose={() => setOpen(false)}
         onConfirm={async (reason) => {
