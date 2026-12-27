@@ -91,7 +91,8 @@ function sessionToken(): string {
   return localStorage.getItem("token") || ""
 }
 
-async function request<T>(
+/** Shared fetch wrapper (also used by `ppServicesApi`). */
+export async function request<T>(
   path: string,
   init: RequestInit = {},
 ): Promise<T> {

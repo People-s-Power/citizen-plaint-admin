@@ -35,6 +35,12 @@ export const AdminPermission = {
   AdminsManageAccess: "admins.manage_access",
   AdminsRemove: "admins.remove",
   AuditView: "audit.view",
+  PpRequestsView: "pp_requests.view",
+  PpRequestsAssign: "pp_requests.assign",
+  PpRequestsDeliver: "pp_requests.deliver",
+  PpPricesManage: "pp_prices.manage",
+  PpAmbassadorsView: "pp_ambassadors.view",
+  PpAmbassadorsManage: "pp_ambassadors.manage",
 } as const
 
 export type AdminPermissionKey =
@@ -187,6 +193,45 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
         key: AdminPermission.RemovalLogsView,
         label: "View removal logs",
         description: "Audit trail of professional removals.",
+      },
+    ],
+  },
+  {
+    key: "people_power",
+    label: "People Power services",
+    description: "Petition reviews and letters bought by People Power members.",
+    permissions: [
+      {
+        key: AdminPermission.PpRequestsView,
+        label: "View service requests",
+        description: "See the People Power request queue, intake and messages.",
+      },
+      {
+        key: AdminPermission.PpRequestsAssign,
+        label: "Assign requests",
+        description: "Assign or reassign requests to staff.",
+      },
+      {
+        key: AdminPermission.PpRequestsDeliver,
+        label: "Work on requests",
+        description: "Change status, message members, deliver reviews, send letters and refund.",
+        sensitive: true,
+      },
+      {
+        key: AdminPermission.PpPricesManage,
+        label: "Manage service prices",
+        description: "Edit People Power service names, prices and turnaround.",
+        sensitive: true,
+      },
+      {
+        key: AdminPermission.PpAmbassadorsView,
+        label: "View ambassador applications",
+        description: "See People Power ambassador applications and answers.",
+      },
+      {
+        key: AdminPermission.PpAmbassadorsManage,
+        label: "Approve / reject ambassadors",
+        description: "Decide on People Power ambassador applications.",
       },
     ],
   },
