@@ -16,6 +16,7 @@ import Administrators from "@/components/admin/Administrators";
 import PpRequests from "@/components/pp/PpRequests";
 import PpPrices from "@/components/pp/PpPrices";
 import PpAmbassadors from "@/components/pp/PpAmbassadors";
+import Categories from "@/components/settings/Categories";
 import AdminShell, { NavIcons } from "@/components/admin/AdminShell";
 import {
   PageHeader,
@@ -181,12 +182,26 @@ const NAV_GROUPS = [
       },
     ],
   },
+  {
+    label: "Settings",
+    items: [
+      {
+        // Owner: admins set the categories and sub-categories of People Power and ExpertHub here.
+        key: "categories",
+        label: "Categories",
+        permission: AdminPermission.CategoriesManage,
+        icon: NavIcons.layers,
+        title: "Categories",
+        description: "Categories and sub-categories for People Power and ExpertHub.",
+      },
+    ],
+  },
 ];
 
 const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
 // Sections that render their own page header.
-const SELF_HEADED = ["administrators", "pp-requests", "pp-prices", "ambassadors"];
+const SELF_HEADED = ["administrators", "pp-requests", "pp-prices", "ambassadors", "categories"];
 
 const CONTENT_TYPES = [
   { value: "petition", label: "Petitions" },
@@ -428,6 +443,8 @@ export default function Home() {
         return <PpRequests can={can} adminId={admin?.id} />;
       case "pp-prices":
         return <PpPrices can={can} />;
+      case "categories":
+        return <Categories can={can} />;
       case "ambassadors":
         return <PpAmbassadors can={can} />;
       default:
