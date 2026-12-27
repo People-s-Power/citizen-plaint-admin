@@ -41,6 +41,8 @@ export const AdminPermission = {
   PpPricesManage: "pp_prices.manage",
   PpAmbassadorsView: "pp_ambassadors.view",
   PpAmbassadorsManage: "pp_ambassadors.manage",
+  // Settings: the category / sub-category taxonomy of People Power and ExpertHub.
+  CategoriesManage: "categories.manage",
 } as const
 
 export type AdminPermissionKey =
@@ -232,6 +234,19 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
         key: AdminPermission.PpAmbassadorsManage,
         label: "Approve / reject ambassadors",
         description: "Decide on People Power ambassador applications.",
+      },
+    ],
+  },
+  {
+    key: "settings",
+    label: "Platform settings",
+    description: "Categories and sub-categories used by People Power and ExpertHub.",
+    permissions: [
+      {
+        key: AdminPermission.CategoriesManage,
+        label: "Manage categories",
+        description: "Add, rename, reorder and deactivate categories and sub-categories on either site.",
+        sensitive: true,
       },
     ],
   },

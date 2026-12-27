@@ -127,6 +127,12 @@ export const NavIcons = {
       <circle cx="7.5" cy="7.5" r="1.5" />
     </>,
   ),
+  layers: svg(
+    <>
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 13 9 5 9-5" />
+    </>,
+  ),
   shield: svg(
     <>
       <path d="M12 3l7.5 3v6c0 4.2-3 7.6-7.5 9-4.5-1.4-7.5-4.8-7.5-9V6L12 3Z" />
