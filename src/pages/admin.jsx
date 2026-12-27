@@ -13,6 +13,9 @@ import Tasks from "@/components/Tasks";
 import HireRequests from "@/components/HireRequests";
 import RemovalLogs from "@/components/RemovalLogs";
 import Administrators from "@/components/admin/Administrators";
+import PpRequests from "@/components/pp/PpRequests";
+import PpPrices from "@/components/pp/PpPrices";
+import PpAmbassadors from "@/components/pp/PpAmbassadors";
 import AdminShell, { NavIcons } from "@/components/admin/AdminShell";
 import {
   PageHeader,
@@ -107,6 +110,27 @@ const NAV_GROUPS = [
     ],
   },
   {
+    label: "People Power",
+    items: [
+      {
+        key: "pp-requests",
+        label: "PP requests",
+        permission: AdminPermission.PpRequestsView,
+        icon: NavIcons.inbox,
+        title: "People Power requests",
+        description: "Paid petition reviews and legal letters from People Power members.",
+      },
+      {
+        key: "pp-prices",
+        label: "Service prices",
+        permission: AdminPermission.PpPricesManage,
+        icon: NavIcons.tag,
+        title: "Service prices",
+        description: "People Power service prices and turnaround.",
+      },
+    ],
+  },
+  {
     label: "Revenue",
     items: [
       {
@@ -139,6 +163,15 @@ const NAV_GROUPS = [
         description: "Search the member directory, inspect an account and act on it.",
       },
       {
+        // Next to Users, where Professionals / VAs are listed (owner: "the same way with the VA").
+        key: "ambassadors",
+        label: "Ambassadors",
+        permission: AdminPermission.PpAmbassadorsView,
+        icon: NavIcons.megaphone,
+        title: "Ambassadors",
+        description: "People Power ambassador applications.",
+      },
+      {
         key: "administrators",
         label: "Administrators",
         permission: AdminPermission.AdminsView,
@@ -151,6 +184,9 @@ const NAV_GROUPS = [
 ];
 
 const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
+
+// Sections that render their own page header.
+const SELF_HEADED = ["administrators", "pp-requests", "pp-prices", "ambassadors"];
 
 const CONTENT_TYPES = [
   { value: "petition", label: "Petitions" },
@@ -388,6 +424,12 @@ export default function Home() {
         return <RemovalLogs users={users} />;
       case "administrators":
         return <Administrators />;
+      case "pp-requests":
+        return <PpRequests can={can} adminId={admin?.id} />;
+      case "pp-prices":
+        return <PpPrices can={can} />;
+      case "ambassadors":
+        return <PpAmbassadors can={can} />;
       default:
         return (
           <Panel>
@@ -411,7 +453,7 @@ export default function Home() {
 
       >
         {/* Sections that ship their own header (Administrators) opt out here. */}
-        {currentItem && active !== "administrators" && (
+        {currentItem && !SELF_HEADED.includes(active) && (
           <PageHeader
             title={currentItem.title}
             description={currentItem.description}
